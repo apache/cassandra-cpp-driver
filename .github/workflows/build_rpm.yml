@@ -1,0 +1,20 @@
+name: Build RPM packages
+
+on: [workflow_dispatch]
+
+jobs:
+  build_rpm_package:
+    name: Build RPM packages on ubuntu-22.04
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install necessary packages
+        run: |
+          sudo apt-get install rpmbuild rpm-build
+      - name: Try the build
+        run: |
+          ./packaging/build_rpm,sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm_packages
+          path: ./cassandra-cpp-driver*.rpm
