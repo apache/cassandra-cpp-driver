@@ -10,4 +10,4 @@ Requires: libuv
 Requires: openssl
 Libs: -L${libdir} -lcassandra_static
 Cflags:
-URL: https://github.com/datastax/cpp-driver/
+URL: https://github.com/apache/cassandra-cpp-driver/

@@ -4,17 +4,18 @@ on: [workflow_dispatch]
 
 jobs:
   build_deb_package:
-    name: Build Debian packages on ubuntu-22.04
-    runs-on: ubuntu-22.04
+    name: Build Debian packages on Ubuntu
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install necessary packages
         run: |
-          sudo apt-get install devscripts
+          sudo apt-get install devscripts debhelper dh-exec cmake libuv1-dev
       - name: Try the build
         run: |
-          ./packaging/build_deb,sh
+          cd $GITHUB_WORKSPACE/packaging
+          ./build_deb.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: deb_packages
-          path: ./cassandra-cpp-driver*.deb
+          name: deb-packages
+          path: ${{ github.workspace }}/packaging/build/*.deb

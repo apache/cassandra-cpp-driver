@@ -10,23 +10,16 @@ Summary: DataStax C/C++ Driver for Apache Cassandra and DataStax Products
 
 Group: Development/Tools
 License: Apache 2.0
-URL: https://github.com/datastax/cpp-driver
+URL: https://github.com/apache/cassandra-cpp-driver
 Source0: %{name}-%{version}.tar.gz
 Source1: cassandra.pc.in
 Source2: cassandra_static.pc.in
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 
-%if 0%{?distnum} >= 8
-%define cmakecmd cmake
-BuildRequires: cmake >= 3.5.0
-%else
-BuildRequires: cmake3 >= 3.5.0
-%define cmakecmd cmake3
-%endif
-
+BuildRequires: cmake >= 3.10
 BuildRequires: libuv-devel >= %{libuv_version}
-BuildRequires: openssl-devel >= 0.9.8e
+BuildRequires: openssl-devel >= 3.0.0
 
 %description
 A modern, feature-rich, and highly tunable C/C++ client library for Apache
@@ -38,7 +31,7 @@ Summary: Development libraries for ${name}
 Group: Development/Tools
 Requires: %{name} = %{epoch}:%{version}-%{release}
 Requires: libuv >= %{libuv_version}
-Requires: openssl >= 0.9.8e
+Requires: openssl >= 3.0.0
 Requires: krb5-libs
 Requires: pkgconfig
 
@@ -51,7 +44,7 @@ Development libraries for %{name}
 %build
 export CFLAGS='%{optflags}'
 export CXXFLAGS='%{optflags}'
-%{cmakecmd} -DCMAKE_BUILD_TYPE=RELEASE -DCASS_BUILD_STATIC=ON -DCASS_INSTALL_PKG_CONFIG=OFF -DCMAKE_INSTALL_PREFIX:PATH=%{_prefix} -DCMAKE_INSTALL_LIBDIR=%{_libdir} .
+cmake -DCMAKE_BUILD_TYPE=RELEASE -DCASS_BUILD_STATIC=ON -DCASS_INSTALL_PKG_CONFIG=OFF -DCMAKE_INSTALL_PREFIX:PATH=%{_prefix} -DCMAKE_INSTALL_LIBDIR=%{_libdir} .
 make %{?_smp_mflags}
 
 %install
