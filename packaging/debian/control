@@ -6,9 +6,9 @@ Build-Depends: debhelper (>= 9.0.0), dh-exec, cmake, make,
         libssl-dev
 Standards-Version: 3.9.2
 Section: libs
-Homepage: https://docs.datastax.com/en/developer/cpp-driver/latest/
-Vcs-Git: git://github.com/datastax/cpp-driver.git
-Vcs-Browser: https://github.com/datastax/cpp-driver
+Homepage: https://github.com/apache/cassandra-cpp-driver/
+Vcs-Git: git://github.com/apache/cassandra-cpp-driver.git
+Vcs-Browser: https://github.com/apache/cassandra-cpp-driver
 
 Package: cassandra-cpp-driver
 Section: libs

@@ -4,7 +4,7 @@ function check_command {
   command=$1
   package=$2
   if ! type "$command" > /dev/null 2>&1; then
-    echo "Missing command '$command', run: yum install $package"
+    echo "Missing command '$command', run: dnf install $package"
     exit 1
   fi
 }

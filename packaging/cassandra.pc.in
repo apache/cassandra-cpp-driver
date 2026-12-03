@@ -8,4 +8,4 @@ Description: A C/C++ client driver for Apache Cassandra and DataStax Products
 Version: @version@
 Libs: -L${libdir} -lcassandra
 Cflags: -I${includedir}
-URL: https://github.com/datastax/cpp-driver/
+URL: https://github.com/apache/cassandra-cpp-driver/

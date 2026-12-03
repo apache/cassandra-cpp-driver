@@ -4,17 +4,20 @@ on: [workflow_dispatch]
 
 jobs:
   build_rpm_package:
-    name: Build RPM packages on ubuntu-22.04
-    runs-on: ubuntu-22.04
+    name: Build RPM packages on Fedora
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
     steps:
       - uses: actions/checkout@v4
       - name: Install necessary packages
         run: |
-          sudo apt-get install rpmbuild rpm-build
+          sudo dnf -y install rpm-build cmake libuv libuv-devel openssl openssl-devel gcc-c++ zlib-ng-compat zlib-ng-compat-devel
       - name: Try the build
         run: |
-          ./packaging/build_rpm,sh
+          cd $GITHUB_WORKSPACE/packaging
+          ./build_rpm.sh
       - uses: actions/upload-artifact@v4
         with:
           name: rpm_packages
-          path: ./cassandra-cpp-driver*.rpm
+          path: ${{ github.workspace }}/packaging/build/RPMS/x86_64/*.rpm
