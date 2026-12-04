@@ -48,7 +48,7 @@ TLS 1.3 support was introduced to OpenSSL with the [1.1.1 release].  As of versi
 at least basic connectivity with TLS 1.3.  Note that TLS 1.3 support will only be available if a version of OpenSSL >= 1.1.1
 is utilized at build-time.  See [PR 591] for more on this point.
 
-## Linux/Mac OS
+## Linux
 
 The driver is known to build on Rocky Linux 9/10 and Ubuntu 22.04/24.04 LTS.
 
