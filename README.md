@@ -10,26 +10,17 @@ products:
 
 ## Getting the Driver
 
-The source code is made available via [GitHub].  Additionally binary versions of
-the driver (for multiple operating systems and multiple architectures) can be
-obtained from our [Artifactory server].  Binaries are available for the following
-operating systems:
-
-* Rocky Linux 8.8
-* Rocky Linux 9.2
-* Ubuntu 20.04
-* Ubuntu 22.04
-* Windows
+The source code is made available via [GitHub].  DEB and RPM packages are also available
+for each release; please consult the list of [releases] for more information.
 
 The driver depends on the following libraries:
 
-* libuv (1.x)
+* libuv
 * OpenSSL
 * zlib
 
-The version of OpenSSL and zlib provided with each Linux distribution above can be used
-to build the driver.  A version of libuv > 1.x is provided for Rocky Linux under the
-`dependencies` directory.  Packages for all three dependencies are provided for Windows distributions.
+Additional details on these dependencies can be found in the documentation on
+[building the driver][Building]
 
 ## Features
 
@@ -71,21 +62,23 @@ to build the driver.  A version of libuv > 1.x is provided for Rocky Linux under
 ## Compatibility
 
 This driver works exclusively with the Cassandra Query Language v3 (CQL3) and
-Cassandra's native protocol. The current version works with the following
-server versions:
-
-* Apache Cassandra® versions 3.0.x, 3.11.x and 4.0.x
-* DSE versions 6.8.x and 5.1.x
-
-Both 32-bit (x86) and 64-bit (x64) architectures are supported
+Cassandra's native protocol.  Both 32-bit (x86) and 64-bit (x64) architectures
+are supported
 
 We build and test the driver on the following platforms:
 
-* Rocky Linux 8.8 w/ gcc 8.5.0
-* Rocky Linux 9.2 w/ gcc 11.3.1
-* Ubuntu 20.04 w/ gcc 9.4.0
+* Rocky Linux 9.8 w/ gcc 11.5.0
+* Rocky Linux 10.2 w/ gcc 14.3.1
 * Ubuntu 22.04 w/ gcc 11.3.0
-* Microsoft Visual Studio 2013, 2015, 2017 and 2019
+* Ubuntu 24.04 w/ gcc 13.2.0
+
+We test the following versions of Apache Cassandra and/or DSE on each of these platforms:
+
+* Apache Cassandra 4.0
+* Apache Cassandra 4.1
+* Apache Cassandra 5.0
+* DSE 5.1
+* DSE 6.8
 
 A complete compatibility matrix for both Apache Cassandra®
 and DataStax Enterprise can be found [here][cpp-driver-compatability-matrix].
@@ -188,8 +181,7 @@ int main(int argc, char* argv[]) {
 [API]: http://docs.datastax.com/en/developer/cpp-driver/latest/api
 [ASF Slack]: https://the-asf.slack.com/
 [Apache Cassandra®]: http://cassandra.apache.org
-[Artifactory server]: https://datastax.jfrog.io/artifactory/cpp-php-drivers/cpp-driver/builds
-[Building]: http://docs.datastax.com/en/developer/cpp-driver/latest/topics/building
+[Building]: topics/building/
 [CASSCPP project]: https://issues.apache.org/jira/issues/?jql=project%20%3D%20CASSCPP%20ORDER%20BY%20key%20DESC
 [cpp-driver-compatability-matrix]: https://docs.datastax.com/en/driver-matrix/docs/cpp-drivers.html
 [DataStax Astra]: https://astra.datastax.com
@@ -197,6 +189,7 @@ int main(int argc, char* argv[]) {
 [Getting Started]: http://docs.datastax.com/en/developer/cpp-driver/latest/topics
 [GitHub]: https://github.com/apache/cassandra-cpp-driver
 [Home]: http://docs.datastax.com/en/developer/cpp-driver/latest
+[releases]: https://github.com/apache/cassandra-cpp-driver/releases
 
 [Asynchronous API]: https://docs.datastax.com/en/developer/cpp-driver/latest/topics/#futures
 [Simple]: https://docs.datastax.com/en/developer/cpp-driver/latest/topics/#executing-queries

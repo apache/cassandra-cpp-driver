@@ -1,14 +1,7 @@
 # Building
 
-The DataStax C/C++ Driver for Apache Cassandra and DataStax Products will build
-on most standard Unix-like and Microsoft Windows platforms. Packages are
-available for the following platforms:
-
-* Rocky Linux 8.8
-* Rocky Linux 9.2
-* Ubuntu 20.04
-* Ubuntu 22.04
-* Windows
+The Apache Cassandra C/C++ Driver will build on most standard Unix-like and
+Microsoft Windows platforms. DEB and RPM packages are available for each release.
 
 __NOTE__: The build procedures only need to be performed for driver development
           or if your system doesn't have packages available for download and
@@ -24,9 +17,9 @@ __NOTE__: The build procedures only need to be performed for driver development
 The C/C++ driver depends on the following software:
 
 * [CMake] v3.10+
-* [libuv] 1.x
+* [libuv] v1.x
 * Kerberos v5 ([Heimdal] or [MIT]) \*
-* [OpenSSL] v1.0.x, v1.1.x or v3.x \*\*
+* [OpenSSL] v3.x+ \*\*
 * [zlib] v1.x \*\*\*
 
 __\*__ Use the `CASS_USE_KERBEROS` CMake option to enable/disable Kerberos
@@ -43,21 +36,21 @@ __\*\*\*__ Use the `CASS_USE_ZLIB` CMake option to enable/disable zlib support.
 
 ### A Brief Note on OpenSSL 3.x
 
-Migrating from OpenSSL 1.1.x to 3.x largely involves avoiding the use of many functions which are now deprecated (consult
-the [migration guide] for details).  The driver does not use any of these functions so we expect the transition to OpenSSL
-3.x to be relatively painless.  Note that two officially supported platforms (Ubuntu 22.04 and Rocky Linux 9.2) come with
-OpenSSL 3.x by default and the unit and integration tests all pass on these platforms.
+The driver broadly assumes OpenSSL 3.x or greater.  While we don't remove or otherwise try to deliberately
+break support for the older 1.1.x (or even 1.0.x) OpenSSL releases we do not certify the driver against these earlier
+releases.  It should be noted that all 1.0.x and 1.1.x versions of OpenSSL are now EOL.
+
+As of the 2.17.2 release all DEB and RPM packages also assume at least OpenSSL 3.x.
 
 ### A Brief Note on TLS 1.3
+
 TLS 1.3 support was introduced to OpenSSL with the [1.1.1 release].  As of version 2.17.2 the driver includes support for
 at least basic connectivity with TLS 1.3.  Note that TLS 1.3 support will only be available if a version of OpenSSL >= 1.1.1
 is utilized at build-time.  See [PR 591] for more on this point.
 
-## Linux/Mac OS
+## Linux
 
-The driver is known to build on Rocky Linux 8/9, Mac OS X 10.10/10.11 (Yosemite
-and El Capitan), Mac OS 10.12/10.13 (Sierra and High Sierra), and Ubuntu
-20.04/22.04 LTS.
+The driver is known to build on Rocky Linux 9/10 and Ubuntu 22.04/24.04 LTS.
 
 __NOTE__: The driver will also build on most standard Unix-like systems using
           GCC 4.1.2+ or Clang 3.4+.
@@ -77,18 +70,6 @@ yum install automake cmake gcc-c++ git libtool
 ```bash
 apt-get update
 apt-get install build-essential cmake git
-```
-
-##### Mac OS (Brew)
-
-[Homebrew][Homebrew] (or brew) is a free and open-source software package
-management system that simplifies the installation of software on the Mac OS
-operating system. Ensure [Homebrew is installed][Homebrew] before proceeding.
-
-```bash
-brew update
-brew upgrade
-brew install autoconf automake cmake libtool
 ```
 
 #### Kerberos
@@ -111,36 +92,6 @@ libuv v1.x should be used in order to ensure all features of the C/C++ driver
 are available. When using a package manager for your operating system make sure
 you install v1.x.
 
-##### Rocky and Ubuntu packages
-
-Packages are available from our [Artifactory server].  Select the driver version,
-build and platform and then look for the `dependencies` directory.  Note that the
-version of libuv available on supported versions of Ubuntu can be used when
-building the driver.  As a result we only provide packages for Rocky Linux only.
-
-##### Mac OS (Brew)
-
-```bash
-brew install libuv
-```
-
-##### Manually build and install
-
-_The following procedures should be performed if packages are not available for
-your system._
-
-```bash
-pushd /tmp
-wget http://dist.libuv.org/dist/v1.34.0/libuv-v1.34.0.tar.gz
-tar xzf libuv-v1.34.0.tar.gz
-pushd libuv-v1.34.0
-sh autogen.sh
-./configure
-make install
-popd
-popd
-```
-
 #### OpenSSL
 
 ##### Rocky (Yum)
@@ -155,33 +106,6 @@ yum install openssl-devel
 apt-get install libssl-dev
 ```
 
-##### Mac OS (Brew)
-
-```bash
-brew install openssl
-```
-
-__Note__: For Mac OS X 10.11 (El Capitan) and Mac OS 10.12/10.13 (Sierra and
-          High Sierra) a link needs to be created in order to make OpenSSL
-          available to the building libraries:
-
-```bash
-brew link --force openssl
-```
-
-##### Manually build and install
-
-```bash
-pushd /tmp
-wget --no-check-certificate https://www.openssl.org/source/openssl-1.0.2u.tar.gz
-tar xzf openssl-1.0.2u.tar.gz
-pushd openssl-1.0.2u
-CFLAGS=-fpic ./config shared
-make install
-popd
-popd
-```
-
 #### zlib
 
 ##### Rocky (Yum)
@@ -194,25 +118,6 @@ yum install zlib-devel
 
 ```bash
 apt-get install zlib1g-dev
-```
-
-##### Mac OS (Brew)
-
-```bash
-brew install zlib
-```
-
-##### Manually build and install
-
-```bash
-pushd /tmp
-wget --no-check-certificate https://www.zlib.net/zlib-1.2.11.tar.gz
-tar xzf zlib-1.2.11.tar.gz
-pushd zlib-1.2.11
-./configure
-make install
-popd
-popd
 ```
 
 ### Building and installing the C/C++ driver
@@ -259,11 +164,68 @@ cmake -DCASS_BUILD_INTEGRATION_TESTS=On ..
 cmake -DCASS_BUILD_UNIT_TESTS=On ..
 ```
 
-## Windows
+## OS X and Windows
+
+While the driver is not actively tested against Windows or OSX platforms previous versions were known
+to work with common versions of these platforms.  We preserve the instructions for working with the driver
+on these platforms as a convenience, however we do not currently support the driver on either Windows or OSX
+and we do not guarantee that any of these instructions will work or allow for successful builds of the driver
+on these platforms.
+
+### OS X
+
+The driver is known to build on Mac OS X 10.10/10.11 (Yosemite
+and El Capitan), Mac OS 10.12/10.13 (Sierra and High Sierra).
+
+#### Installing dependencies
+
+##### Initial environment setup
+
+[Homebrew][Homebrew] (or brew) is a free and open-source software package
+management system that simplifies the installation of software on the Mac OS
+operating system. Ensure [Homebrew is installed][Homebrew] before proceeding.
+
+```bash
+brew update
+brew upgrade
+brew install autoconf automake cmake libtool
+```
+
+##### libuv
+
+libuv v1.x should be used in order to ensure all features of the C/C++ driver
+are available. When using a package manager for your operating system make sure
+you install v1.x.
+
+```bash
+brew install libuv
+```
+
+##### OpenSSL
+
+```bash
+brew install openssl
+```
+
+__Note__: For Mac OS X 10.11 (El Capitan) and Mac OS 10.12/10.13 (Sierra and
+          High Sierra) a link needs to be created in order to make OpenSSL
+          available to the building libraries:
+
+```bash
+brew link --force openssl
+```
+
+##### zlib
+
+```bash
+brew install zlib
+```
+
+### Windows
 
 The driver is known to build with Visual Studio 2013, 2015, 2017, and 2019.
 
-### Obtaining build dependencies
+#### Obtaining build dependencies
 
 * Download and install [Bison]
   * Make sure Bison is in your system PATH and not installed in a directory with
@@ -277,11 +239,11 @@ The driver is known to build with Visual Studio 2013, 2015, 2017, and 2019.
   * [32-bit][k4w-32]
   * [64-bit][k4w-64]
 
-### Building the driver
+#### Building the driver
 
 First you will need to open a "Command Prompt" to execute the CMake commands.
 
-#### Building the C/C++ driver
+##### Building the C/C++ driver
 
 Supported generators are:
 * Visual Studio 12 2013
@@ -299,7 +261,7 @@ popd
 
 __Note__: To build 32-bit binaries/libraries use `-A Win32`.
 
-#### Building examples (optional)
+##### Building examples (optional)
 
 Examples are not built by default and need to be enabled. Update your [CMake]
 line to build examples.
@@ -308,11 +270,11 @@ line to build examples.
 cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_EXAMPLES=On ..
 ```
 
-#### Building tests (optional)
+##### Building tests (optional)
 
 Tests (integration and unit) are not built by default and need to be enabled.
 
-##### All tests
+###### All tests
 
 ```bash
 cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_TESTS=On ..
@@ -321,13 +283,13 @@ cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_TESTS=On ..
 __Note__: This will build both the integration and unit tests
 
 
-##### Integration tests
+###### Integration tests
 
 ```bash
 cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_INTEGRATION_TESTS=On ..
 ```
 
-##### Unit tests
+###### Unit tests
 
 ```bash
 cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_UNIT_TESTS=On ..
@@ -346,6 +308,5 @@ cmake -G "Visual Studio 16 2019" -A x64 -DCASS_BUILD_UNIT_TESTS=On ..
 [MIT]: https://web.mit.edu/kerberos
 [OpenSSL]: https://www.openssl.org
 [zlib]: https://www.zlib.net
-[migration guide]: https://www.openssl.org/docs/man3.0/man7/migration_guide.html
 [1.1.1 release]: https://github.com/openssl/openssl/wiki/TLS1.3
 [PR 591]: https://github.com/apache/cassandra-cpp-driver/pull/591
