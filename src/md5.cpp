@@ -1,11 +1,13 @@
 /*
-  Copyright (c) DataStax, Inc.
+  Licensed to the Apache Software Foundation (ASF) under one
+  or more contributor license agreements.  See the NOTICE file
+  distributed with this work for additional information
+  regarding copyright ownership.  The ASF licenses this file
+  to you under the Apache License, Version 2.0 (the
+  "License"); you may not use this file except in compliance
+  with the License.  You may obtain a copy of the License at
 
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-  http://www.apache.org/licenses/LICENSE-2.0
+      http://www.apache.org/licenses/LICENSE-2.0
 
   Unless required by applicable law or agreed to in writing, software
   distributed under the License is distributed on an "AS IS" BASIS,
@@ -144,7 +146,7 @@ void Md5::final(uint8_t* result) {
   result[14] = static_cast<uint8_t>(d_ >> 16);
   result[15] = static_cast<uint8_t>(d_ >> 24);
 
-  memset(this, 0, sizeof(Md5));
+  memset((void *)this, 0, sizeof(Md5));
 }
 
 // This processes one or more 64-byte data blocks, but does NOT update
