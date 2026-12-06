@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(cassandra C CXX)
+project(cassandra-cpp-driver C CXX)
 
 set(CASS_ROOT_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(CASS_SRC_DIR "${CASS_ROOT_DIR}/src")
@@ -232,3 +232,19 @@ endif()
 if(CASS_BUILD_INTEGRATION_TESTS OR CASS_BUILD_UNIT_TESTS)
   add_subdirectory(tests)
 endif()
+
+add_custom_target(dist
+    COMMAND ${CMAKE_COMMAND} -E tar "cfvz" "${CMAKE_SOURCE_DIR}/${PROJECT_NAME}-${PROJECT_VERSION_STRING}.tar.gz"
+        CMakeLists.txt
+        cmake/
+        include/
+        packaging/
+        src/
+        tests/
+        topics/
+        LICENSE.txt
+        NOTICE
+        CHANGELOG.md
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "Creating source tarball"
+)
