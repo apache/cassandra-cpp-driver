@@ -233,6 +233,10 @@ if(CASS_BUILD_INTEGRATION_TESTS OR CASS_BUILD_UNIT_TESTS)
   add_subdirectory(tests)
 endif()
 
+#------------------------
+# Source tarball
+#------------------------
+
 add_custom_target(dist
     COMMAND ${CMAKE_COMMAND} -E tar "cfvz" "${CMAKE_SOURCE_DIR}/${PROJECT_NAME}-${PROJECT_VERSION_STRING}.tar.gz"
         CMakeLists.txt

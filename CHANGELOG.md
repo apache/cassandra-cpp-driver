@@ -1,3 +1,26 @@
+2.17.2
+===========
+
+Bug Fixes
+--------
+* [CPP-1001] Remove CentOS 7 as a tested platform
+* [CPP-999] Compilation error in cpp-driver-2.16.2 when using C++98 standard
+* [CASSCPP-3] Crash on Pure virtual function while the destructor of the Session object is called
+* [CASSCPP-13] Update DRIVER_NAME after donation to ASF
+* [CASSCPP-2] cmake build needs to be updated to handle clang variants
+* [CASSCPP-5] cass_cluster_set_load_balance_dc_aware_n fails with NULL/empty local DC
+* [CASSCPP-16] Revisit support for TLS 1.3
+* [CASSCPP-6] The callbacks are not working in the newest version
+* [CASSCPP-15] Add support for Cassandra 4.1.x and 5.0 releases to CI
+* [CASSCPP-22] Revisit RPM/DEB packaging impl
+* [CASSCPP-20] Update topics/building/README.md
+
+Community
+--------
+* [PR #580] Bump minimum required version for cmake4 compatibility
+* [PR #590] Constify to fix build with OpenSSL 4
+* [PR #594] Add void* cast for memset, and update declaration syntax to c89 format for fill_fopen_filefunc.
+
 2.17.1
 ===========
 
