@@ -34,6 +34,10 @@ EOF
 check_command "dch" "devscripts"
 check_command "lsb_release" "lsb-release"
 
+# TODO: This will need to be changed when we start building on Ubuntu 24.04 or greater.  That version
+# introduced a 64-bit time_t type throughout their architectures which necessitated a change in package
+# names... so this will need to become "libuv1t64"
+libuv_package="libuv1"
 version=$(header_version "../include/cassandra.h")
 release=1
 dist=$(lsb_release -s -c)
@@ -43,14 +47,14 @@ files="CMakeLists.txt cmake cmake_uninstall.cmake.in driver_config.hpp.in includ
 
 echo "Building version $version"
 
-libuv_version=$(dpkg -s libuv1 | grep 'Version' | awk '{ print $2 }')
+libuv_version=$(dpkg -s $libuv_package | grep 'Version' | awk '{ print $2 }')
 
 if [[ -e $libuv_version ]]; then
-  echo "'libuv' required, but not installed"
+  echo "'$libuv_package' required, but not installed"
   exit 1
 fi
 
-echo "Using libuv version $libuv_version"
+echo "Using $libuv_package version $libuv_version"
 
 if [[ -d build ]]; then
   read -p "Build directory exists, remove? [y|n] " -n 1 -r

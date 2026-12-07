@@ -5,12 +5,13 @@ on: [workflow_dispatch]
 jobs:
   build_deb_package:
     name: Build Debian packages on Ubuntu
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - name: Install necessary packages
         run: |
-          sudo apt-get install devscripts debhelper dh-exec cmake libuv1-dev
+          sudo apt-get update
+          sudo apt-get install build-essential:native devscripts debhelper dh-exec cmake libuv1 libuv1-dev
       - name: Try the build
         run: |
           cd $GITHUB_WORKSPACE/packaging
