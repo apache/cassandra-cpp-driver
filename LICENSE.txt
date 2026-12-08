@@ -200,3 +200,82 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+curl (MIT)
+Copyright (c) 1996 - 2016, Daniel Stenberg, <daniel@haxx.se>, and many contributors, see the THANKS file.
+This product includes software developed as part of the curl project ( https://curl.se/ ).
+see src/third_party/curl
+
+hdr_histogram (BSD)
+Copyright (c) 2012, 2013, 2014 Gil Tene
+Copyright (c) 2014 Michael Barker
+Copyright (c) 2014 Matt Warren
+This product includes software developed as part of the hdr_histogram project ( https://github.com/HdrHistogram/HdrHistogram_c ).
+see src/third_party/hdr_histogram
+
+http-parser (MIT)
+Copyright Joyent, Inc. and other Node contributors
+This product includes software developed as part of the nodejs project ( https://github.com/nodejs/http-parser ).
+see src/third_party/http-parser
+
+minizip (zlib)
+Copyright (C) 1998-2010 Gilles Vollant
+Copyright (C) 2009-2010 Mathias Svensson
+Copyright (C) 2007-2008 Even Rouault
+Copyright (C) 2004 Xavier Roche (mztools)
+This product includes software developed as part of the zlib project ( https://github.com/madler/zlib/tree/develop/contrib/minizip ).
+see src/third_party/minizip
+
+mt19937_64 (BSD)
+Copyright (C) 2004, Makoto Matsumoto and Takuji Nishimura
+This product includes software developed by Matsumoto and Nishimura ( http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/VERSIONS/C-LANG/mt19937-64.c ).
+see src/third_party/mt19937_64
+
+rapidjson (MIT)
+Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip.  All rights reserved.
+This product includes software developed as part of the rapidjson project ( https://github.com/Tencent/rapidjson ).
+see src/third_party/rapidjson
+
+msinttypes (BSD-3-Clause)
+Copyright (c) 2006-2013 Alexander Chemeris
+This product includes software developed as part of the msinttypes project ( https://code.google.com/archive/p/msinttypes/ ).
+see src/third_party/rapidjson/rapidjson/msinttypes
+
+sparsehash (BSD)
+Copyright (c) 2005, Google Inc.
+This product includes software developed as part of the sparsehash project ( https://github.com/sparsehash/sparsehash ).
+see src/third_party/sparsehash
+
+ring_buffer (MIT)
+Copyright Joyent, Inc. and other Node contributors
+This product includes software developed as part of the nodejs project ( https://github.com/nodejs/node ).
+see src/ring_buffer.cpp, src/ring_buffer.hpp, src/ssl/ring_buffer_bio.cpp, src/ssl/ring_buffer_bio.hpp
+
+boost (Boost Software License)
+Copyright (c) 2009 Helge Bahmann
+Copyright (c) 2012 Tim Blechmann
+Copyright (c) 2014 Andrey Semashev
+This product includes software developed as part of the boost project ( https://www.boost.org/ ).
+see src/atomic/atomic_intrinsics_gcc.hpp, src/atomic/atomic_intrinsics_msvc.hpp, src/atomic/atomic_intrinsics.hpp
+
+gtest (BSD)
+Copyright 2008, Google Inc.
+This product includes software developed as part of the gtest project ( https://github.com/google/googletest ).
+see tests/src/vendor/gtest
+
+cpp-utilities (MIT)
+Copyright (c) 2015 Evan Teran
+This product includes software developed as part of the cpp-utilities project ( https://github.com/eteran/cpp-utilities ).
+see tests/src/unit/uint128.hpp
+
+musl (MIT)
+Copyright © 2005-2014 Rich Felker, et al.
+This product includes software developed as part of the musl project ( https://musl.libc.org/ ).
+see tests/src/integration/strptime.cpp, tests/src/integration/strptime.hpp
+
+cmake (BSD)
+Copyright 2006-2009 Kitware, Inc.
+Copyright 2006 Alexander Neundorf <neundorf@kde.org>
+Copyright 2009-2011 Mathieu Malaterre <mathieu.malaterre@gmail.com>
+This product includes software developed as part of the cmake project ( https://cmake.org/ ).
+see cmake/FindOpenSSL.cmake
