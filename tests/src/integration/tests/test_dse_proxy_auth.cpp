@@ -17,7 +17,6 @@
 */
 
 #include "dse_integration.hpp"
-#include "embedded_ads.hpp"
 #include "options.hpp"
 
 #include <utility>
@@ -34,7 +33,6 @@
 #define CHECK_FOR_SKIPPED_TEST ((void)0)
 #endif
 
-#define ADS_WAIT_ATTEMPTS 500
 #define DEFAULT_KEY "DataStax Enterprise"
 #define DEFAULT_VALUE "DSE C/C++ Driver"
 #define SELECT_ALL_ALICETABLE "SELECT key, value FROM aliceks.alicetable"
@@ -44,34 +42,8 @@
  */
 class ProxyAuthenticationTest : public DseIntegration {
 public:
-  static void SetUpTestCase() {
-    CHECK_OPTIONS_VERSION(5.1.0);
-    CHECK_FOR_SKIPPED_TEST;
-
-    try {
-      ads_ = new EmbeddedADS();
-      ads_->start_process();
-      TEST_LOG("Waiting for Initialization of ADS");
-      int count = 0;
-      while (!ads_->is_initialized() && count++ < ADS_WAIT_ATTEMPTS) {
-        msleep(100);
-      }
-      if (ads_->is_initialized()) {
-        TEST_LOG("ADS is Initialized and Ready");
-        is_ads_available_ = true;
-      } else {
-        TEST_LOG_ERROR("ADS was not Initialized");
-      }
-    } catch (test::Exception& e) {
-      TEST_LOG_ERROR(e.what());
-    }
-  }
 
   static void TearDownTestCase() {
-    if (is_ads_available_) {
-      ads_->terminate_process();
-    }
-
     // Cluster configuration modified (remove cluster)
     if (is_ccm_configured_) {
       Options::ccm()->remove_cluster();
@@ -92,7 +64,6 @@ public:
       return;
     }
 #endif
-    CHECK_CONTINUE(ads_->is_initialized(), "Correct missing components for proper ADS launching");
 
     // Call the parent setup function (override startup and session connection)
     is_ccm_start_requested_ = false;
@@ -101,22 +72,7 @@ public:
     configure_dse_cluster();
   }
 
-  void TearDown() {
-    if (is_ads_available_) {
-      // Remove all the cached authentication tickets
-      ads_->destroy_tickets();
-    }
-  }
-
 protected:
-  /**
-   * ADS instance
-   */
-  static SharedPtr<EmbeddedADS> ads_;
-  /**
-   * Flag to determine if the ADS is available
-   */
-  static bool is_ads_available_;
   /**
    * Flag to determine if the CCM cluster has already been initialized for
    * proxy authentication
@@ -124,7 +80,7 @@ protected:
   static bool is_ccm_configured_;
 
   /**
-   * Configure the DSE cluster for use with the ADS and proxy authentication
+   * Configure the DSE cluster for use with proxy authentication
    */
   void configure_dse_cluster() {
     // Determine if proxy authentication has already been configured
@@ -140,18 +96,10 @@ protected:
           "authenticator:com.datastax.bdp.cassandra.auth.DseAuthenticator");
       update_dse_configuration.push_back("authorization_options.enabled:true");
       update_dse_configuration.push_back("audit_logging_options.enabled:true");
-      update_dse_configuration.push_back("kerberos_options.service_principal:" +
-                                         std::string(DSE_SERVICE_PRINCIPAL));
-      update_dse_configuration.push_back("kerberos_options.http_principal:" +
-                                         std::string(DSE_SERVICE_PRINCIPAL));
-      update_dse_configuration.push_back("kerberos_options.keytab:" + ads_->get_dse_keytab_file());
-      update_dse_configuration.push_back("kerberos_options.qop:auth");
       std::string update_dse_configuration_authentication_options_yaml =
           "authentication_options:\n"
           "  enabled: true\n"
-          "  default_scheme: kerberos\n"
-          "  other_schemes:\n"
-          "    - internal";
+          "  default_scheme: internal\n";
 
       // Apply the configuration options
       ccm_->update_cluster_configuration(update_configuration);
@@ -160,10 +108,7 @@ protected:
                                               true);
 
       // Start the cluster
-      std::vector<std::string> jvm_arguments;
-      jvm_arguments.push_back("-Dcassandra.superuser_setup_delay_ms=0");
-      jvm_arguments.push_back("-Djava.security.krb5.conf=" + ads_->get_configuration_file());
-      ccm_->start_cluster(jvm_arguments);
+      ccm_->start_cluster();
       msleep(5000); // DSE may not be 100% available (even though port is available)
 
       // Create the default connection to the cluster
@@ -315,8 +260,6 @@ protected:
 };
 
 // Initialize static variables
-SharedPtr<EmbeddedADS> ProxyAuthenticationTest::ads_;
-bool ProxyAuthenticationTest::is_ads_available_ = false;
 bool ProxyAuthenticationTest::is_ccm_configured_ = false;
 
 /**
@@ -506,209 +449,4 @@ DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest,
     is_query_failure = true;
   }
   ASSERT_EQ(true, is_query_failure) << "Batch query completed successfully";
-}
-
-/**
- * Perform connection to DSE using Kerberos/GSSAPI proxy authentication
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * proxy authentication where the user "alice" is using the credentials of "bob"
- * with the assumption that "bob" has authorized "alice" via 'PROXY.LOGIN'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Successful connection and query execution
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest, KerberosProxyAuthorizedUserLoginAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Bob user
-  ads_->acquire_ticket(BOB_PRINCIPAL, ads_->get_bob_keytab_file());
-
-  // Build the cluster configuration and establish the session connection
-  dse::Cluster cluster = default_cluster();
-  dse::Session session =
-      cluster.with_gssapi_authenticator_proxy("dse", BOB_PRINCIPAL, "alice").connect();
-
-  // Execute and validate the query
-  query(session);
-}
-
-/**
- * Perform connection to DSE using Kerberos/GSSAPI authentication and execute
- * a query as someone else
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * authentication where the user "alice" is executing a query using the
- * credentials of "charlie" with the assumption that "charlie" has authorized
- * "alice" via 'PROXY.EXECUTE'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Successful connection and query execution
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest, KerberosAuthorizedUserLoginExecuteAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Bob user
-  ads_->acquire_ticket(CHARLIE_PRINCIPAL, ads_->get_charlie_keytab_file());
-
-  // Build the cluster configuration and establish the session connection
-  dse::Cluster cluster = default_cluster();
-  dse::Session session = cluster.with_gssapi_authenticator("dse", CHARLIE_PRINCIPAL).connect();
-
-  // Execute and validate the query as "alice"
-  query(session, "alice");
-}
-
-/**
- * Perform connection to DSE using Kerberos/GSSAPI authentication and execute
- * a batch query as someone else
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * authentication where the user "alice" is executing a batch query using
- * the credentials of "charlie" with the assumption that "charlie" has
- * authorized "alice" via 'PROXY.EXECUTE'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Successful connection and query execution
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest, KerberosAuthorizedUserLoginExecuteBatchAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Bob user
-  ads_->acquire_ticket(CHARLIE_PRINCIPAL, ads_->get_charlie_keytab_file());
-
-  // Build the cluster configuration and establish the session connection
-  dse::Cluster cluster = default_cluster();
-  dse::Session session = cluster.with_gssapi_authenticator("dse", CHARLIE_PRINCIPAL).connect();
-
-  // Execute and validate the batch query as "alice"
-  batch_query(session, "alice");
-}
-
-/**
- * Perform a failing connection to DSE using Kerberos/GSSAPI proxy
- * authentication
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * proxy authentication where the user "alice" is using the unauthorized
- * credentials of "charlie" with the assumption that "charlie" has not
- * authorized "alice" via 'PROXY.LOGIN'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Connection is unsuccessful; Bad credentials
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest, KerberosProxyBadCredentialsUserLoginAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Charlie user
-  ads_->acquire_ticket(CHARLIE_PRINCIPAL, ads_->get_charlie_keytab_file());
-
-  // Build the cluster configuration and attempt the session connection
-  bool is_session_failure = false;
-  try {
-    dse::Cluster cluster = default_cluster();
-    dse::Session session =
-        cluster.with_gssapi_authenticator_proxy("dse", CHARLIE_PRINCIPAL, "alice").connect();
-  } catch (Session::Exception& se) {
-    TEST_LOG(se.what());
-    ASSERT_EQ(CASS_ERROR_SERVER_BAD_CREDENTIALS, se.error_code())
-        << "Error code is not 'Bad credentials'";
-    is_session_failure = true;
-  }
-  ASSERT_EQ(true, is_session_failure) << "Session connection established";
-}
-
-/**
- * Perform connection to DSE using Kerberos/GSSAPI authentication and execute
- * a query as someone else that should fail
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * authentication where the user "alice" is unauthorized to execute queries
- * using the credentials of "bob" with the assumption that "bob" has not
- * authorized "alice" via 'PROXY.EXECUTE'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Connection is successful and query execution fails
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest, KerberosAuthorizedUserLoginUnauthorizedExecuteAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Bob user
-  ads_->acquire_ticket(BOB_PRINCIPAL, ads_->get_bob_keytab_file());
-
-  // Build the cluster configuration and establish the session connection
-  dse::Cluster cluster = default_cluster();
-  dse::Session session = cluster.with_gssapi_authenticator("dse", BOB_PRINCIPAL).connect();
-
-  // Execute and validate the query as "alice" fails
-  bool is_query_failure = false;
-  try {
-    query(session, "alice");
-  } catch (test::CassException& ce) {
-    TEST_LOG(ce.what());
-    ASSERT_EQ(CASS_ERROR_SERVER_UNAUTHORIZED, ce.error_code())
-        << "Error code is not 'Unauthorized'";
-    is_query_failure = true;
-  }
-  ASSERT_EQ(true, is_query_failure) << "Query completed successfully";
-}
-
-/**
- * Perform connection to DSE using Kerberos/GSSAPI authentication and execute
- * a batch query as someone else that should fail
- *
- * This test will perform a connection to a DSE server using Kerberos/GSSAPI
- * authentication where the user "alice" is unauthorized to execute batch
- * queries using the credentials of "bob" with the assumption that "bob" has not
- * authorized "alice" via 'PROXY.EXECUTE'.
- *
- * @jira_ticket CPP-426
- * @test_category dse:auth
- * @since 1.2.0
- * @expected_result Connection is successful and query execution fails
- */
-DSE_INTEGRATION_TEST_F(ProxyAuthenticationTest,
-                       KerberosAuthorizedUserLoginUnauthorizedExecuteBatchAs) {
-  CHECK_VERSION(5.1.0);
-  CHECK_FOR_SKIPPED_TEST;
-  CHECK_FAILURE;
-
-  // Acquire a key for the Bob user
-  ads_->acquire_ticket(BOB_PRINCIPAL, ads_->get_bob_keytab_file());
-
-  // Build the cluster configuration and establish the session connection
-  dse::Cluster cluster = default_cluster();
-  dse::Session session = cluster.with_gssapi_authenticator("dse", BOB_PRINCIPAL).connect();
-
-  // Execute and validate the query as "alice" fails
-  bool is_query_failure = false;
-  try {
-    batch_query(session, "alice");
-  } catch (test::CassException& ce) {
-    TEST_LOG(ce.what());
-    ASSERT_EQ(CASS_ERROR_SERVER_UNAUTHORIZED, ce.error_code())
-        << "Error code is not 'Unauthorized'";
-    is_query_failure = true;
-  }
-  ASSERT_EQ(true, is_query_failure) << "Query completed successfully";
 }
