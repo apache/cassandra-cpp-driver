@@ -219,7 +219,11 @@ This product includes software developed as part of the nodejs project ( https:/
 see src/third_party/http-parser
 
 minizip (zlib)
-(C) 1995-2017 Jean-loup Gailly and Mark Adler
+minizip (zlib)
+Copyright (C) 1998-2010 Gilles Vollant
+Copyright (C) 2009-2010 Mathias Svensson
+Copyright (C) 2007-2008 Even Rouault
+Copyright (C) 2004 Xavier Roche (mztools)
 This product includes software developed as part of the zlib project ( https://github.com/madler/zlib/tree/develop/contrib/minizip ).
 see src/third_party/minizip
 
