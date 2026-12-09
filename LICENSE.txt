@@ -228,8 +228,10 @@ Copyright (C) 2004, Makoto Matsumoto and Takuji Nishimura
 This product includes software developed by Matsumoto and Nishimura ( http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/VERSIONS/C-LANG/mt19937-64.c ).
 see src/third_party/mt19937_64
 
-rapidjson (BSD)
+rapidjson (MIT)
 Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip.  All rights reserved.
+msinttypes (BSD-3-Clause), bundled in src/third_party/rapidjson/rapidjson/msinttypes
+Copyright (c) 2006-2013 Alexander Chemeris
 This product includes software developed as part of the rapidjson project ( https://github.com/Tencent/rapidjson ).
 see src/third_party/rapidjson
 
