@@ -249,6 +249,8 @@ add_custom_target(dist
         LICENSE.txt
         NOTICE
         CHANGELOG.md
+        cmake_uninstall.cmake.in
+        driver_config.hpp.in
     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
     COMMENT "Creating source tarball"
 )
