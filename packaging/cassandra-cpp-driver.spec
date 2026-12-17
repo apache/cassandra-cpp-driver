@@ -30,7 +30,11 @@ Query Language along with extensions for DataStax Products.
 Summary: Development libraries for ${name}
 Group: Development/Tools
 Requires: %{name} = %{epoch}:%{version}-%{release}
+%if 0%{?suse_version}
+Requires: libuv1 >= %{libuv_version}
+%else
 Requires: libuv >= %{libuv_version}
+%endif
 Requires: openssl >= 3.0.0
 Requires: krb5-libs
 Requires: pkgconfig
