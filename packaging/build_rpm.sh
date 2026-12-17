@@ -48,7 +48,15 @@ echo "Building version $version"
 
 libuv_version=$(rpm -q --queryformat "%{VERSION}" libuv)
 
-if [[ -e $libuv_version ]]; then
+if [ $? -ne 0 ]; then
+  libuv_version=$(rpm -q --queryformat "%{VERSION}" libuv1)
+fi
+
+if [ $? -ne 0 ]; then
+  libuv_version=""
+fi
+
+if [[ -z "$libuv_version" ]]; then
   echo "'libuv' required, but not installed"
   exit 1
 fi
